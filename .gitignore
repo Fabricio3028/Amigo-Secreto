@@ -1,0 +1,6 @@
+# Backups do sorteio mostram quem tirou quem: NUNCA publicar
+backup-amigo-secreto-*.json
+*.json
+
+# Configuração local de teste
+.claude/

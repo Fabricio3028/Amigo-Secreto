@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Secreto Rancho da Amizade</title>
+<meta name="description" content="Toque no presente para descobrir seu amigo secreto 🎁">
+<meta property="og:title" content="🎁 Amigo Secreto Rancho da Amizade">
+<meta property="og:description" content="Toque no presente para descobrir seu amigo secreto. Guarde segredo! 🤫">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c0392b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg: #fbf6ef; --card: #ffffff; --text: #2b2320; --muted: #7a6d66;
+    --accent: #c0392b; --accent-2: #1e7a4c; --border: #eadfd3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1614; --card: #262020; --text: #f3ebe4; --muted: #a8998f;
+      --accent: #e5584a; --accent-2: #3fb57a; --border: #3a302c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  input, textarea { width: 100%; font: inherit; color: inherit; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  textarea { min-height: 200px; resize: vertical; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 200px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 18px; cursor: pointer;
+    background: var(--accent); color: #fff; }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  button.small { padding: 6px 12px; font-size: .9rem; }
+  button:disabled { opacity: .5; cursor: default; }
+  .error { color: var(--accent); margin: 10px 0 0; min-height: 1.5em; }
+  ul.links { list-style: none; padding: 0; margin: 0; }
+  ul.links li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  ul.links li:last-child { border-bottom: 0; }
+  ul.links .name { flex: 1 1 120px; font-weight: 600; }
+  .warn { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 10px; padding: 10px 12px; font-size: .92rem; margin-bottom: 14px; }
+
+  /* Reveal */
+  .reveal { text-align: center; padding-top: 10vh; }
+  .gift { font-size: 5rem; display: inline-block; cursor: pointer; user-select: none; transition: transform .2s; }
+  .gift:hover { transform: scale(1.08) rotate(-4deg); }
+  .gift.shake { animation: shake .6s; }
+  @keyframes shake { 0%,100%{transform:rotate(0)} 20%{transform:rotate(-12deg)} 40%{transform:rotate(12deg)} 60%{transform:rotate(-8deg)} 80%{transform:rotate(8deg)} }
+  .result { font-size: 2.4rem; font-weight: 800; color: var(--accent-2); margin: 8px 0 16px; animation: pop .5s ease-out; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  button.ouvir { font-size: 1.4rem; padding: 16px 28px; border-radius: 999px; background: var(--accent-2); margin: 4px 0 16px; }
+  .hidden { display: none !important; }
+  .confete { position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 2px; pointer-events: none;
+    animation: cair linear forwards; z-index: 10; }
+  @keyframes cair { to { transform: translateY(110vh) rotate(720deg); opacity: .8; } }
+  @media (prefers-reduced-motion: reduce) { .confete { display: none; } .gift.shake, .result { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== Organizador ===== -->
+  <section id="admin" class="hidden">
+    <h1>🎁 Amigo Secreto Rancho da Amizade</h1>
+    <p class="sub">Coloque os nomes, sorteie e mande para cada pessoa o link dela.</p>
+
+    <div class="warn hidden" id="aviso-local">⚠️ Você está abrindo a página direto do computador. Os links gerados aqui <b>não vão funcionar</b> no celular dos outros. Faça o sorteio real pelo endereço publicado no GitHub Pages (…github.io/…).</div>
+
+    <div class="card" id="setup">
+      <div class="row">
+        <div>
+          <label for="evento">Nome do evento <span class="hint">(opcional)</span></label>
+          <input id="evento" value="Amigo Secreto Rancho da Amizade">
+        </div>
+        <div>
+          <label for="valor">Valor sugerido <span class="hint">(opcional)</span></label>
+          <input id="valor" placeholder="R$ 100">
+        </div>
+      </div>
+      <label for="nomes">Participantes <span class="hint">(um por linha)</span></label>
+      <textarea id="nomes" placeholder="Ana&#10;Bruno&#10;Carla&#10;Diego"></textarea>
+      <div class="row" style="align-items:center">
+        <button id="sortear">Sortear</button>
+        <button class="secondary" id="restaurar">Restaurar backup</button>
+        <input type="file" id="arquivo" accept=".json,application/json" class="hidden">
+      </div>
+      <p class="error" id="erro"></p>
+    </div>
+
+    <div class="card hidden" id="resultado">
+      <div class="warn" style="background:color-mix(in srgb, var(--accent-2) 14%, transparent)">💾 Um arquivo de backup foi baixado. Guarde ele (Google Drive, e-mail para você mesmo…). Se algo der errado, clique em "Restaurar backup" e os mesmos links voltam, sem refazer o sorteio. Não abra o arquivo, ele mostra quem tirou quem.</div>
+      <div class="warn">⚠️ Não abra os links você mesmo, senão vai ver quem cada um tirou. Só copie e envie cada um para a pessoa certa.</div>
+      <ul class="links" id="lista"></ul>
+      <div class="row" style="margin-top:16px">
+        <button id="backup">Baixar backup de novo</button>
+        <button class="secondary" id="novo">Fazer novo sorteio</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Revelação ===== -->
+  <section id="reveal" class="reveal hidden">
+    <p class="sub" id="r-evento"></p>
+    <h1 id="r-ola"></h1>
+    <p class="sub" id="r-instr">Toque no presente para descobrir seu amigo secreto.<br>🔊 Ligue o som: o nome também é falado.</p>
+    <div class="gift" id="gift" role="button" tabindex="0" aria-label="Revelar">🎁</div>
+    <div id="r-final" class="hidden">
+      <p class="sub" style="margin:16px 0 0">Seu amigo secreto é:</p>
+      <div class="result" id="r-amigo"></div>
+      <p class="sub" id="r-valor"></p>
+      <button class="ouvir" id="ouvir" aria-label="Ouvir o nome">🔊 Ouvir de novo</button>
+      <p class="sub">🤫 Guarde segredo!</p>
+    </div>
+  </section>
+
+  <section id="invalido" class="reveal hidden">
+    <h1>Link inválido 😕</h1>
+    <p class="sub">Peça ao organizador para mandar o link de novo.</p>
+  </section>
+
+</main>
+<script>
+// ---------- codificação do link (ofuscação simples para o nome não aparecer na URL) ----------
+const KEY = 'f2f-amigo-secreto';
+function encode(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  const out = bytes.map((b, i) => b ^ KEY.charCodeAt(i % KEY.length));
+  let bin = ''; out.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decode(str) {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+  const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ KEY.charCodeAt(i % KEY.length));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+// ---------- sorteio: embaralha e cada um tira o próximo da roda (ninguém tira a si mesmo) ----------
+function sortear(nomes) {
+  const a = nomes.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const r = new Uint32Array(1); crypto.getRandomValues(r);
+    const j = r[0] % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.map((n, i) => ({ de: n, para: a[(i + 1) % a.length] }));
+}
+
+const $ = id => document.getElementById(id);
+const STORE = 'amigo-secreto-sorteio';
+const save = v => { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
+
+function baseUrl() { return location.href.split('#')[0]; }
+
+function linkDe(p, dados) {
+  return baseUrl() + '#' + encode({ n: p.de, a: p.para, e: dados.evento, v: dados.valor });
+}
+
+function baixarBackup(dados) {
+  const conteudo = {
+    tipo: 'amigo-secreto-backup', versao: 1,
+    criadoEm: dados.criadoEm || new Date().toISOString(),
+    evento: dados.evento, valor: dados.valor, pares: dados.pares,
+    links: Object.fromEntries(dados.pares.map(p => [p.de, linkDe(p, dados)]))
+  };
+  const blob = new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-amigo-secreto-' + conteudo.criadoEm.slice(0, 10) + '.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function backupValido(d) {
+  return d && d.tipo === 'amigo-secreto-backup' && Array.isArray(d.pares) && d.pares.length >= 3 &&
+    d.pares.every(p => typeof p.de === 'string' && typeof p.para === 'string');
+}
+
+let atual = null;
+
+function mostrarLinks(dados) {
+  atual = dados;
+  $('setup').classList.add('hidden');
+  $('resultado').classList.remove('hidden');
+  const lista = $('lista'); lista.innerHTML = '';
+  // ordena alfabeticamente para não dar pista da ordem da roda
+  const pares = dados.pares.slice().sort((x, y) => x.de.localeCompare(y.de, 'pt-BR'));
+  for (const p of pares) {
+    const link = linkDe(p, dados);
+    const li = document.createElement('li');
+    const nome = document.createElement('span'); nome.className = 'name'; nome.textContent = p.de;
+    const copiar = document.createElement('button'); copiar.className = 'small'; copiar.textContent = 'Copiar link';
+    copiar.onclick = async () => {
+      try { await navigator.clipboard.writeText(link); } catch { prompt('Copie o link:', link); return; }
+      copiar.textContent = 'Copiado ✓'; setTimeout(() => copiar.textContent = 'Copiar link', 1500);
+    };
+    const zap = document.createElement('button'); zap.className = 'small secondary'; zap.textContent = 'WhatsApp';
+    zap.onclick = () => {
+      const msg = `Oi ${p.de}! 🎁 ${dados.evento || 'Amigo Secreto'}: veja quem você tirou aqui: ${link}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    };
+    li.append(nome, copiar, zap);
+    lista.append(li);
+  }
+}
+
+function initAdmin() {
+  $('admin').classList.remove('hidden');
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))
+    $('aviso-local').classList.remove('hidden');
+  const salvo = load();
+  if (salvo && salvo.pares) {
+    $('evento').value = salvo.evento || ''; $('valor').value = salvo.valor || '';
+    $('nomes').value = salvo.pares.map(p => p.de).join('\n');
+    mostrarLinks(salvo);
+  }
+  $('sortear').onclick = () => {
+    const nomes = $('nomes').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const unicos = new Set(nomes.map(n => n.toLowerCase()));
+    if (nomes.length < 3) return $('erro').textContent = 'Coloque pelo menos 3 participantes.';
+    if (unicos.size !== nomes.length) return $('erro').textContent = 'Tem nome repetido. Diferencie (ex: "Ana S." e "Ana P.").';
+    $('erro').textContent = '';
+    const dados = { evento: $('evento').value.trim(), valor: $('valor').value.trim(), pares: sortear(nomes),
+      criadoEm: new Date().toISOString() };
+    save(dados);
+    mostrarLinks(dados);
+    baixarBackup(dados);
+  };
+  $('backup').onclick = () => atual && baixarBackup(atual);
+  $('restaurar').onclick = () => $('arquivo').click();
+  $('arquivo').onchange = async () => {
+    const f = $('arquivo').files[0]; $('arquivo').value = '';
+    if (!f) return;
+    let d;
+    try { d = JSON.parse(await f.text()); } catch { d = null; }
+    if (!backupValido(d)) return $('erro').textContent = 'Esse arquivo não é um backup válido do amigo secreto.';
+    $('erro').textContent = '';
+    const dados = { evento: d.evento || '', valor: d.valor || '', pares: d.pares, criadoEm: d.criadoEm };
+    $('evento').value = dados.evento; $('valor').value = dados.valor;
+    $('nomes').value = dados.pares.map(p => p.de).join('\n');
+    save(dados);
+    mostrarLinks(dados);
+  };
+  $('novo').onclick = () => {
+    if (!confirm('Fazer um novo sorteio? Os links antigos vão continuar funcionando com o sorteio antigo, então mande os novos para todo mundo.')) return;
+    $('resultado').classList.add('hidden');
+    $('setup').classList.remove('hidden');
+  };
+}
+
+// ---------- áudio: fala o nome em voz alta (para quem não sabe ler) ----------
+function vozPtBr() {
+  const vozes = speechSynthesis.getVoices();
+  return vozes.find(v => v.lang === 'pt-BR') || vozes.find(v => v.lang && v.lang.startsWith('pt')) || null;
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {}; // carrega a lista de vozes
+function falar(d) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`Olá, ${d.n}! Seu amigo secreto é... ${d.a}!`);
+  u.lang = 'pt-BR'; u.rate = 0.85;
+  const v = vozPtBr(); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+function confete() {
+  const cores = ['#c0392b', '#1e7a4c', '#f1c40f', '#2980b9', '#e67e22', '#ffffff'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confete';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = cores[i % cores.length];
+    c.style.animationDuration = 2 + Math.random() * 2 + 's';
+    c.style.animationDelay = Math.random() * .6 + 's';
+    document.body.append(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+function initReveal(token) {
+  let d;
+  try { d = decode(token); if (!d.n || !d.a) throw 0; } catch { $('invalido').classList.remove('hidden'); return; }
+  $('reveal').classList.remove('hidden');
+  document.title = 'Amigo Secreto — ' + d.n;
+  $('r-ola').textContent = `Olá, ${d.n}!`;
+  $('r-evento').textContent = d.e || '';
+  const abrir = () => {
+    const g = $('gift');
+    if (g.dataset.aberto) return; g.dataset.aberto = 1;
+    g.classList.add('shake');
+    setTimeout(() => {
+      g.textContent = '🎉'; g.classList.remove('shake');
+      $('r-instr').classList.add('hidden');
+      $('r-amigo').textContent = d.a;
+      $('r-valor').textContent = d.v ? 'Valor sugerido: ' + d.v : '';
+      $('r-final').classList.remove('hidden');
+      confete();
+      falar(d);
+    }, 650);
+  };
+  $('ouvir').onclick = () => falar(d);
+  if (!('speechSynthesis' in window)) $('ouvir').classList.add('hidden');
+  $('gift').onclick = abrir;
+  $('gift').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') abrir(); };
+}
+
+const token = location.hash.slice(1);
+token ? initReveal(token) : initAdmin();
+</script>
+</body>
+</html>
