@@ -159,8 +159,13 @@ const load = () => { try { return JSON.parse(localStorage.getItem(STORE)); } cat
 
 function baseUrl() { return location.href.split('#')[0]; }
 
+// nome legível no link (sem acento/espaço) para cada um reconhecer o seu: ...#Joao-Silva/TOKEN
+function slug(nome) {
+  return nome.normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'link';
+}
 function linkDe(p, dados) {
-  return baseUrl() + '#' + encode({ n: p.de, a: p.para, e: dados.evento, v: dados.valor });
+  return baseUrl() + '#' + slug(p.de) + '/' + encode({ n: p.de, a: p.para, e: dados.evento, v: dados.valor });
 }
 
 function baixarBackup(dados) {
@@ -311,7 +316,8 @@ function initReveal(token) {
   $('gift').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') abrir(); };
 }
 
-const token = location.hash.slice(1);
+// aceita o formato novo (#Nome/TOKEN) e o antigo (#TOKEN)
+const token = location.hash.slice(1).split('/').pop();
 token ? initReveal(token) : initAdmin();
 </script>
 </body>
