@@ -128,17 +128,46 @@
 <script>
 // ---------- codificação do link (ofuscação simples para o nome não aparecer na URL) ----------
 const KEY = 'f2f-amigo-secreto';
-function encode(obj) {
-  const bytes = new TextEncoder().encode(JSON.stringify(obj));
-  const out = bytes.map((b, i) => b ^ KEY.charCodeAt(i % KEY.length));
+const EVENTO_PADRAO = 'Amigo Secreto Rancho da Amizade';
+function encode(obj) { return encodeStr(JSON.stringify(obj)); }
+function decode(str) { return JSON.parse(decodeStr(str)); }
+function encodeStr(texto, key = KEY) {
+  const bytes = new TextEncoder().encode(texto);
+  const out = bytes.map((b, i) => b ^ key.charCodeAt(i % key.length));
   let bin = ''; out.forEach(b => bin += String.fromCharCode(b));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-function decode(str) {
+// chave diferente para cada pessoa, assim comparar links não entrega os outros
+function chaveDe(nomeDoLink) {
+  let h = 2166136261;
+  for (const c of KEY + nomeDoLink) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let k = '';
+  for (let i = 0; i < 24; i++) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h >>>= 0; k += String.fromCharCode(33 + h % 90); }
+  return k;
+}
+function decodeStr(str, key = KEY) {
   const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
-  const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ KEY.charCodeAt(i % KEY.length));
-  return JSON.parse(new TextDecoder().decode(bytes));
+  const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ key.charCodeAt(i % key.length));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+// Link curto: o código leva só o essencial, separado por "|":
+//   amigo | nome (só se tiver acento/pontuação que o link não mostra) | valor | evento (só se não for o padrão)
+function tokenCurto(p, dados) {
+  const nomeDoLink = slug(p.de).replace(/-/g, ' ');
+  const campos = [p.para, p.de === nomeDoLink ? '' : p.de, dados.valor || '',
+    dados.evento && dados.evento !== EVENTO_PADRAO ? dados.evento : ''];
+  while (campos.length > 1 && !campos[campos.length - 1]) campos.pop();
+  return encodeStr(campos.join('|'), chaveDe(slug(p.de)));
+}
+function lerToken(token, nomeDoLink) {
+  let antigo = null;
+  try { const t = decodeStr(token); if (t.startsWith('{"')) antigo = JSON.parse(t); } catch {}
+  if (antigo) return antigo; // links do formato antigo continuam funcionando
+  const texto = decodeStr(token, chaveDe(nomeDoLink));
+  const [a, n, v, e] = texto.split('|');
+  return { a, n: n || nomeDoLink.replace(/-/g, ' '), v: v || '', e: e || EVENTO_PADRAO };
 }
 
 // ---------- sorteio: embaralha e cada um tira o próximo da roda (ninguém tira a si mesmo) ----------
@@ -165,7 +194,7 @@ function slug(nome) {
     .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'link';
 }
 function linkDe(p, dados) {
-  return baseUrl() + '#' + slug(p.de) + '/' + encode({ n: p.de, a: p.para, e: dados.evento, v: dados.valor });
+  return baseUrl() + '#' + slug(p.de) + '/' + tokenCurto(p, dados);
 }
 
 function baixarBackup(dados) {
@@ -227,7 +256,7 @@ function initAdmin() {
     mostrarLinks(salvo);
   }
   $('sortear').onclick = () => {
-    const nomes = $('nomes').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const nomes = $('nomes').value.split('\n').map(s => s.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
     const unicos = new Set(nomes.map(n => n.toLowerCase()));
     if (nomes.length < 3) return $('erro').textContent = 'Coloque pelo menos 3 participantes.';
     if (unicos.size !== nomes.length) return $('erro').textContent = 'Tem nome repetido. Diferencie (ex: "Ana S." e "Ana P.").';
@@ -289,9 +318,9 @@ function confete() {
   }
 }
 
-function initReveal(token) {
+function initReveal(token, nomeDoLink) {
   let d;
-  try { d = decode(token); if (!d.n || !d.a) throw 0; } catch { $('invalido').classList.remove('hidden'); return; }
+  try { d = lerToken(token, nomeDoLink); if (!d.n || !d.a) throw 0; } catch { $('invalido').classList.remove('hidden'); return; }
   $('reveal').classList.remove('hidden');
   document.title = 'Amigo Secreto — ' + d.n;
   $('r-ola').textContent = `Olá, ${d.n}!`;
@@ -317,8 +346,9 @@ function initReveal(token) {
 }
 
 // aceita o formato novo (#Nome/TOKEN) e o antigo (#TOKEN)
-const token = location.hash.slice(1).split('/').pop();
-token ? initReveal(token) : initAdmin();
+const partes = location.hash.slice(1).split('/');
+const token = partes.pop();
+token ? initReveal(token, partes[0] || '') : initAdmin();
 </script>
 </body>
 </html>
