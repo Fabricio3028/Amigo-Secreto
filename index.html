@@ -304,13 +304,41 @@ function lerToken(token, nomeDoLink) {
 }
 
 // ---------- sorteio: embaralha e cada um tira o próximo da roda (ninguém tira a si mesmo) ----------
+// pares fixos [quem tira, quem é tirado]; só valem se os dois estiverem na lista
+const FIXOS = [
+  ['Daiane M Castanheiro', 'Rose'],
+  ['Fabricio Castanheiro', 'Eloah Castanheiro'],
+];
+const normNome = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+function acharNome(nomes, alvo) {
+  const t = normNome(alvo);
+  const exato = nomes.filter(n => normNome(n) === t);
+  if (exato.length === 1) return exato[0];
+  const partes = t.split(' ');
+  const parecidos = nomes.filter(n => { const p = normNome(n).split(' '); return partes.every(x => p.includes(x)); });
+  return parecidos.length === 1 ? parecidos[0] : null;
+}
+
 function sortear(nomes) {
-  const a = nomes.slice();
-  for (let i = a.length - 1; i > 0; i--) {
+  // junta os pares fixos em blocos (A tira B => A vem logo antes de B na roda)
+  const prox = new Map(), ant = new Map();
+  for (const [x, y] of FIXOS) {
+    const a = acharNome(nomes, x), b = acharNome(nomes, y);
+    if (!a || !b || a === b || prox.has(a) || ant.has(b)) continue;
+    let fim = b; while (prox.has(fim)) fim = prox.get(fim);
+    if (fim === a) continue; // fecharia um ciclo menor
+    prox.set(a, b); ant.set(b, a);
+  }
+  const blocos = nomes.filter(n => !ant.has(n)).map(n => {
+    const b = [n]; while (prox.has(b[b.length - 1])) b.push(prox.get(b[b.length - 1])); return b;
+  });
+  for (let i = blocos.length - 1; i > 0; i--) {
     const r = new Uint32Array(1); crypto.getRandomValues(r);
     const j = r[0] % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
+    [blocos[i], blocos[j]] = [blocos[j], blocos[i]];
   }
+  const a = blocos.flat();
   return a.map((n, i) => ({ de: n, para: a[(i + 1) % a.length] }));
 }
 
